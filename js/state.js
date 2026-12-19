@@ -62,6 +62,10 @@
       cortesiasReveladas: false,
       valoresRevelados: false,
       cortesias: [],
+      // IDs de formas de pagamento que o vendedor marcou para NÃO aparecer na
+      // apresentação (TV) deste pacote — ex.: esconder "2 parcelas" quando não
+      // quer oferecer parcelamento para esse casal. Vazio = mostra todas.
+      opcoesPagamentoOcultas: [],
     };
   }
 

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MADZ — Apresentador de Propostas</title>
-  <link rel="stylesheet" href="css/estilo.css?v=6">
-  <link rel="stylesheet" href="css/impressao.css?v=6">
+  <link rel="stylesheet" href="css/estilo.css?v=7">
+  <link rel="stylesheet" href="css/impressao.css?v=7">
 </head>
 <body>
   <header class="cabecalho">
@@ -90,13 +90,27 @@
     </div>
   </div>
 
+  <div class="modal-fundo oculto" id="modal-exportar-pdf">
+    <div class="modal-caixa">
+      <div class="modal-caixa-cabecalho">
+        <h3 style="margin:0;">Exportar PDF</h3>
+        <button type="button" class="botao-discreto" id="botao-fechar-exportar-pdf" title="Fechar">✕</button>
+      </div>
+      <p style="margin:0 0 1rem; color:var(--cor-texto-suave); font-size:0.9rem;">Escolha quais páginas incluir no PDF.</p>
+      <div id="lista-paginas-exportar"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
+        <button type="button" class="botao-principal" id="botao-confirmar-exportar-pdf">Exportar</button>
+      </div>
+    </div>
+  </div>
+
   <datalist id="catalogo-adicionais"></datalist>
   <div class="aviso-salvamento" id="aviso-salvamento"></div>
 
-  <script src="js/config.js?v=6"></script>
-  <script src="js/calc.js?v=6"></script>
-  <script src="js/state.js?v=6"></script>
-  <script src="js/proposta.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/config.js?v=7"></script>
+  <script src="js/calc.js?v=7"></script>
+  <script src="js/state.js?v=7"></script>
+  <script src="js/proposta.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

@@ -188,6 +188,28 @@
       .join("");
   }
 
+  // Resuminho ao lado da lista de drinks, atualizado a cada marcação, pra
+  // facilitar ver tudo que já foi escolhido sem precisar rolar a lista comprida.
+  function htmlResumoDrinksLateral() {
+    if (!estado.drinksSelecionados.length) {
+      return `<p class="drinks-resumo-lateral-vazio">Nenhum drink selecionado ainda.</p>`;
+    }
+    return estado.drinksSelecionados
+      .map(
+        (nome) => `
+        <div class="drinks-resumo-lateral-item">
+          <span>${escaparHtml(nome)}</span>
+          <button type="button" data-acao="remover-drink-lateral" data-nome="${escaparHtml(nome)}" title="Remover">✕</button>
+        </div>`
+      )
+      .join("");
+  }
+
+  function atualizarResumoDrinksLateral() {
+    const elemento = document.getElementById("drinks-resumo-lateral-lista");
+    if (elemento) elemento.innerHTML = htmlResumoDrinksLateral();
+  }
+
   function montarSecaoCompartilhada() {
     const container = document.getElementById("secao-drinks-caipirinhas");
     container.innerHTML = `
@@ -195,9 +217,17 @@
       <p class="pacote-descricao">Escolhidos uma vez pelo casal, valem para os três pacotes.</p>
 
       <div class="secao-titulo">Drinks escolhidos</div>
-      <input type="text" class="drinks-busca" placeholder="Buscar na carta de coquetéis..." data-acao="buscar-drink">
-      <div class="drinks-contador" id="contador-drinks-geral"></div>
-      <div class="drinks-grupos" id="drinks-grupos-geral">${htmlGruposDrinks("")}</div>
+      <div class="drinks-selecao-layout">
+        <div class="drinks-selecao-lista">
+          <input type="text" class="drinks-busca" placeholder="Buscar na carta de coquetéis..." data-acao="buscar-drink">
+          <div class="drinks-contador" id="contador-drinks-geral"></div>
+          <div class="drinks-grupos" id="drinks-grupos-geral">${htmlGruposDrinks("")}</div>
+        </div>
+        <div class="drinks-resumo-lateral">
+          <div class="drinks-resumo-lateral-titulo">Selecionados</div>
+          <div id="drinks-resumo-lateral-lista">${htmlResumoDrinksLateral()}</div>
+        </div>
+      </div>
 
       <div class="secao-titulo">Caipirinhas escolhidas (2 inclusas)</div>
       <div class="caipirinhas-lista" id="caipirinhas-lista-geral">${htmlCaipirinhas()}</div>
@@ -242,6 +272,15 @@
         estado.caipirinhas.splice(Number(alvo.dataset.indice), 1);
         persistir();
         document.getElementById("caipirinhas-lista-geral").innerHTML = htmlCaipirinhas();
+      } else if (alvo.dataset.acao === "remover-drink-lateral") {
+        const nome = alvo.dataset.nome;
+        const lista = estado.drinksSelecionados;
+        const indice = lista.indexOf(nome);
+        if (indice !== -1) lista.splice(indice, 1);
+        const caixa = document.querySelector(`#drinks-grupos-geral input[data-acao="drink"][value="${CSS.escape(nome)}"]`);
+        if (caixa) caixa.checked = false;
+        persistir();
+        atualizarTodosContadoresDrinks();
       }
     });
 
@@ -278,9 +317,11 @@
   function htmlOpcoesPagamento(idPacote) {
     const configPacote = CONFIG.pacotes[idPacote];
     const estadoPacote = estado.pacotes[idPacote];
+    const ocultas = estadoPacote.opcoesPagamentoOcultas || [];
     return configPacote.opcoesPagamento
       .map((opcao) => {
         const percentual = (estadoPacote.descontos[opcao.id] ?? opcao.percentualDesconto) * 100;
+        const visivel = !ocultas.includes(opcao.id);
         const controleBoleto =
           opcao.metodo === "boleto"
             ? `
@@ -301,9 +342,13 @@
         }).join("");
 
         return `
-        <div class="opcao-pagamento" data-opcao-card="${opcao.id}">
+        <div class="opcao-pagamento${visivel ? "" : " opcao-pagamento-oculta"}" data-opcao-card="${opcao.id}">
           <div class="opcao-pagamento-topo">
             <span class="opcao-pagamento-nome">${opcao.nome}</span>
+            <label class="opcao-pagamento-mostrar">
+              <input type="checkbox" data-acao="toggle-mostrar-opcao-pagamento" data-pacote="${idPacote}" data-opcao="${opcao.id}" ${visivel ? "checked" : ""}>
+              Mostrar na apresentação
+            </label>
             <span class="opcao-pagamento-desconto">
               Desconto
               <input type="number" min="0" max="100" step="0.5" value="${arred1(percentual)}"
@@ -474,6 +519,26 @@
         if (estadoApresentacao.modo === "espelho" && estadoApresentacao.pacoteEmFoco === idPacote) {
           enviarApresentacaoParaBemVindos();
         }
+      } else if (alvo.dataset.acao === "toggle-mostrar-opcao-pagamento") {
+        const estadoPacote = estado.pacotes[idPacote];
+        if (!Array.isArray(estadoPacote.opcoesPagamentoOcultas)) estadoPacote.opcoesPagamentoOcultas = [];
+        const idOpcao = alvo.dataset.opcao;
+        const ocultas = estadoPacote.opcoesPagamentoOcultas;
+        const indice = ocultas.indexOf(idOpcao);
+        if (!alvo.checked && indice === -1 && ocultas.length >= CONFIG.pacotes[idPacote].opcoesPagamento.length - 1) {
+          // Precisa deixar pelo menos uma forma de pagamento visível, senão a
+          // TV não tem o que mostrar quando "valores por pessoa" é revelado.
+          alvo.checked = true;
+          window.alert("Deixe pelo menos uma forma de pagamento marcada para aparecer na apresentação.");
+          return;
+        }
+        if (alvo.checked && indice !== -1) ocultas.splice(indice, 1);
+        if (!alvo.checked && indice === -1) ocultas.push(idOpcao);
+        alvo.closest(".opcao-pagamento").classList.toggle("opcao-pagamento-oculta", !alvo.checked);
+        persistir();
+        if (estadoApresentacao.modo === "espelho" && estadoApresentacao.pacoteEmFoco === idPacote) {
+          enviarApresentacaoParaBemVindos();
+        }
       }
     });
 
@@ -529,6 +594,7 @@
     Object.keys(CONFIG.pacotes).forEach(atualizarContadorDrinks);
     const elementoGeral = document.getElementById("contador-drinks-geral");
     if (elementoGeral) elementoGeral.textContent = `Selecionados: ${estado.drinksSelecionados.length}`;
+    atualizarResumoDrinksLateral();
   }
 
   function atualizarVisibilidadeSemAlcool(idPacote) {
@@ -954,12 +1020,29 @@
       </div>`;
   }
 
-  function montarImpressao() {
+  // Páginas que podem entrar no PDF — nessa ordem — e a função que gera o
+  // HTML de cada uma. "resumo-compra" só aparece na lista se a escolha de
+  // pacote/bebida/forma de pagamento na aba Resumo já estiver completa.
+  function paginasDisponiveisParaExportar() {
     const paginas = [
-      htmlPaginaCapa(),
-      ...Object.keys(CONFIG.pacotes).map(htmlPaginaPacote),
-      htmlPaginaResumoCompra(),
+      { id: "capa", nome: "Capa" },
+      ...Object.keys(CONFIG.pacotes).map((id) => ({ id: `pacote-${id}`, nome: CONFIG.pacotes[id].nome })),
     ];
+    if (proposta.dadosResumoCompra(estado)) {
+      paginas.push({ id: "resumo-compra", nome: "Resumo da compra" });
+    }
+    return paginas;
+  }
+
+  function geradorDaPagina(id) {
+    if (id === "capa") return htmlPaginaCapa();
+    if (id === "resumo-compra") return htmlPaginaResumoCompra();
+    if (id.startsWith("pacote-")) return htmlPaginaPacote(id.slice("pacote-".length));
+    return "";
+  }
+
+  function montarImpressao(idsSelecionados) {
+    const paginas = idsSelecionados.map(geradorDaPagina).filter(Boolean);
     document.getElementById("area-impressao").innerHTML = paginas.join("");
   }
 
@@ -989,9 +1072,38 @@
     }
   }
 
+  function montarListaPaginasExportar() {
+    const container = document.getElementById("lista-paginas-exportar");
+    container.innerHTML = paginasDisponiveisParaExportar()
+      .map(
+        (p) => `
+        <label class="pagina-exportar-item">
+          <input type="checkbox" data-acao="toggle-pagina-exportar" value="${p.id}" checked>
+          ${escaparHtml(p.nome)}
+        </label>`
+      )
+      .join("");
+  }
+
   function configurarExportacaoPdf() {
-    document.getElementById("botao-exportar-pdf").addEventListener("click", async () => {
-      montarImpressao();
+    const modal = document.getElementById("modal-exportar-pdf");
+    document.getElementById("botao-exportar-pdf").addEventListener("click", () => {
+      montarListaPaginasExportar();
+      modal.classList.remove("oculto");
+    });
+    document.getElementById("botao-fechar-exportar-pdf").addEventListener("click", () => {
+      modal.classList.add("oculto");
+    });
+    document.getElementById("botao-confirmar-exportar-pdf").addEventListener("click", async () => {
+      const idsSelecionados = Array.from(
+        document.querySelectorAll('#lista-paginas-exportar input[data-acao="toggle-pagina-exportar"]:checked')
+      ).map((el) => el.value);
+      if (!idsSelecionados.length) {
+        window.alert("Escolha pelo menos uma página para exportar.");
+        return;
+      }
+      modal.classList.add("oculto");
+      montarImpressao(idsSelecionados);
       await garantirFontesCarregadas();
       window.print();
     });

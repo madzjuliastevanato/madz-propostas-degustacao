@@ -369,6 +369,72 @@ main {
 
 /* ---------- Drinks ---------- */
 
+.drinks-selecao-layout {
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+}
+
+.drinks-selecao-lista {
+  flex: 1 1 60%;
+  min-width: 0;
+}
+
+.drinks-resumo-lateral {
+  flex: 0 0 230px;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--cor-dourado);
+  border-radius: var(--raio);
+  padding: 0.8rem;
+  background: var(--cor-fundo-card);
+  position: sticky;
+  top: 1rem;
+}
+
+.drinks-resumo-lateral-titulo {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cor-dourado);
+  margin-bottom: 0.6rem;
+}
+
+.drinks-resumo-lateral-vazio {
+  font-size: 0.82rem;
+  color: var(--cor-texto-suave);
+  font-style: italic;
+  margin: 0;
+}
+
+.drinks-resumo-lateral-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.drinks-resumo-lateral-item:last-child {
+  border-bottom: none;
+}
+
+.drinks-resumo-lateral-item button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.drinks-resumo-lateral-item button:hover {
+  color: var(--cor-erro);
+}
+
 .drinks-busca {
   width: 100%;
   margin-bottom: 0.7rem;
@@ -535,11 +601,28 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
   margin-bottom: 0.7rem;
 }
 
 .opcao-pagamento-nome {
   font-weight: 700;
+}
+
+.opcao-pagamento-mostrar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+  text-transform: none;
+  letter-spacing: normal;
+  margin: 0;
+}
+
+.opcao-pagamento.opcao-pagamento-oculta {
+  opacity: 0.55;
 }
 
 .opcao-pagamento-desconto {
@@ -621,6 +704,22 @@ main {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
+}
+
+.pagina-exportar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--cor-borda);
+  font-size: 0.95rem;
+  text-transform: none;
+  letter-spacing: normal;
+  margin: 0;
+}
+
+.pagina-exportar-item:last-child {
+  border-bottom: none;
 }
 
 .proposta-salva-item {
@@ -1123,5 +1222,15 @@ main {
 
   .pacote-titulo {
     font-size: 1.6rem;
+  }
+
+  .drinks-selecao-layout {
+    flex-direction: column;
+  }
+
+  .drinks-resumo-lateral {
+    flex: 1 1 auto;
+    width: 100%;
+    position: static;
   }
 }

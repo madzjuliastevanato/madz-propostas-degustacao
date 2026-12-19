@@ -109,10 +109,13 @@
     const configPacote = CONFIG.pacotes[idPacote];
     const estadoPacote = estado.pacotes[idPacote];
     const tipos = tiposAtivos(estadoPacote);
-    const linhas = configPacote.opcoesPagamento.map((opcao) => ({
-      opcao,
-      porTipo: Object.fromEntries(tipos.map((tipo) => [tipo.id, calcularOpcaoParaTipo(estado, idPacote, tipo.id, opcao)])),
-    }));
+    const ocultas = estadoPacote.opcoesPagamentoOcultas || [];
+    const linhas = configPacote.opcoesPagamento
+      .filter((opcao) => !ocultas.includes(opcao.id))
+      .map((opcao) => ({
+        opcao,
+        porTipo: Object.fromEntries(tipos.map((tipo) => [tipo.id, calcularOpcaoParaTipo(estado, idPacote, tipo.id, opcao)])),
+      }));
     return {
       id: idPacote,
       nome: configPacote.nome,
